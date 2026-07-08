@@ -1,0 +1,2 @@
+# Placement Portal Application (PPA)
+A comprehensive role-based web application to streamline campus recruitment processes for Institutes, Companies, and Students, built using Flask, Vue.js, SQLite, and Celery.
