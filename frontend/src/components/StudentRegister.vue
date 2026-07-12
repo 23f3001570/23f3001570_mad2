@@ -1,7 +1,11 @@
 <template>
-    <div>
-        <h1>Student Register</h1>
+    <div class="login-page">
+        <h1>Student Registration</h1>
         <form @submit.prevent="handleRegister">
+            <div>
+                <label for="fullName">Full Name:</label>
+                <input type="text" id="fullName" name="fullName" v-model="form.fullName" required/>
+            </div>
             <div>
                 <label for="username">Username:</label>
                 <input type="text" id="username" name="username" v-model="form.username" required/>
@@ -14,9 +18,12 @@
                 <label for="password">Password:</label>
                 <input type="password" id="password" name="password" v-model="form.password" required/>
             </div>
-            <button type="submit">Register</button>
-            <a href="#" @click.prevent="$emit('login-here')">Already have an account? Login</a>
+            <div class="login-actions">
+                <button type="submit">Register</button>
+                <a href="#" @click.prevent="$emit('login-here')"><button>Already have an account? Login</button></a>
+            </div>
         </form>
+        <div v-if="errorMessage" class="error-message">{{ errorMessage }}</div>
     </div>
 
 </template>
@@ -30,7 +37,9 @@ import axios from 'axios'
         emits:['registered'],
         data(){
             return {
+                errorMessage: '',  
                 form: {
+                    fullName: '',
                     username: '',
                     email: '',
                     password: ''
@@ -40,10 +49,15 @@ import axios from 'axios'
         methods:{
             async handleRegister(){
                 try{
-                    await axios.post('http://localhost:5000/api/register', this.form)//inside data form dictionary present so using "this"
+                    await axios.post('http://localhost:5000/api/student/register', this.form)//inside data form dictionary present so using "this"
                     this.$emit('registered')
                 }catch(error){
-                    console.error('Registration failed:', error)
+                    if(error.response && error.response.data && error.response.data.message){
+                        this.errorMessage = error.response.data.message;
+                    } else {
+                        console.error('Registration failed:', error)
+                        this.errorMessage = 'Registration failed. Please try again.'
+                    }
                 }
             }
         }

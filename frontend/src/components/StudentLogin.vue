@@ -1,6 +1,6 @@
 <template>
-    <div>
-        <h1>User Login</h1>
+    <div class="login-page">
+        <h1>Student Login</h1>
         <form @submit.prevent="handleLogin">
             <div>
                 <label for="username">Username:</label>
@@ -10,9 +10,12 @@
                 <label for="password">Password:</label>
                 <input type="password" id="password" name="password" v-model="form.password" required/>
             </div>
+            <div class="login-actions">
             <button type="submit">Login</button>
+            <a href="#" @click.prevent="$emit('register-here')"><button>Don't have an account? Register</button></a>
+            </div>
         </form>
-        <a href="#" @click.prevent="$emit('register-here')">Don't have an account? Register</a>
+        <div v-if="errorMessage" class="error-message">{{ errorMessage }}</div>
     </div>
 </template>
 
@@ -23,6 +26,7 @@ export default{
     emits:['loggedIn'],
     data(){
         return {
+            errorMessage: '',
             form: {
                 username: '',
                 password: ''
@@ -32,12 +36,16 @@ export default{
     methods:{
         async handleLogin(){
             try{
-                const response = await axios.post('http://localhost:5000/api/login', this.form)
+                const response = await axios.post('http://localhost:5000/api/student/login', this.form)
                 console.log('Login successful:', response.data)
-                localStorage.setItem('token', JSON.stringify(response.data.data.access_token))
+                localStorage.setItem('student_token', response.data.data.access_token)
                 this.$emit('logged-in')
             }catch(error){
-                console.error('Login failed:', error)
+                if(error.response && error.response.data && error.response.data.message){
+                    this.errorMessage = error.response.data.message;
+                } else {
+                    console.error('Login failed:', error)
+                }
             }
         }
     }
