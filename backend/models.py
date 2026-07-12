@@ -58,7 +58,8 @@ class PlacementDrive(db.Model):
     branch_eligibility= db.Column(db.Text)
     min_cgpa= db.Column(db.Float)
     application_deadline= db.Column(db.Date)
-    status= db.Column(db.String(20), default='upcoming')  # upcoming, ongoing, completed
+    status= db.Column(db.String(20), default='upcoming')
+    is_active = db.Column(db.Boolean, default=True)
 
     company= db.relationship('CompanyProfile', backref=db.backref('placement_drives', lazy=True))
 
@@ -73,6 +74,8 @@ class Application(db.Model):
     # application_date= db.Column(db.DateTime, default=datetime.utcnow)
     application_date= db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
     status= db.Column(db.String(20), default='applied')  # applied, rejected, selected
+    feedback = db.Column(db.Text)
+    interview_date = db.Column(db.DateTime)
 
     student= db.relationship('StudentProfile', backref=db.backref('applications', lazy=True))
     placement_drive= db.relationship('PlacementDrive', backref=db.backref('applications', lazy=True))

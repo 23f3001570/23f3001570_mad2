@@ -10,23 +10,74 @@
                 <button @click="$emit('logout')">Logout</button>
             </div>
         </header>
+            <div class="pending-approvals" v-if="upcomingDrives.length > 0">
+                <h2>Upcoming Placement Drives - {{ upcomingDrives.length }}</h2>
+                <ul>
+                    <div class="card-div">
+                    <li v-for="drive in upcomingDrives" :key="drive.id">
+                        <div class="card">
+                                <h2>Company Name: {{ drive.company_name }}</h2>
+                                <h3>Job Description: {{ drive.job_description }}</h3><br>
+                                <p>Location: <strong>{{ drive.drive_location }}</strong></p>
+                                <p>Drive Date: <strong>{{ drive.drive_date }}</strong></p>
+                                <p>Salary Package: <strong>{{ drive.salary_package }}</strong></p>
+                                <p>Branch Eligibility: <strong>{{ drive.branch_eligibility }}</strong></p>
+                                <p>Minimum CGPA: <strong>{{ drive.min_cgpa }}</strong></p>
+                                <p>Deadline: <strong>{{ drive.drive_deadline }}</strong></p>
+                                <p>Eligible: <strong>{{ drive.is_eligible ? 'Yes' : 'No' }}</strong></p>
+                                <p>Has Applied: <strong>{{ drive.has_applied ? 'Yes' : 'No' }}</strong></p>
+                                <button v-if="drive.is_eligible" @click.prevent="applyForDrive(drive.id)">Apply</button>
+                            </div>
+                        </li>
+                    </div>
+                </ul>
+            </div>
+            <div v-else class="empty-data">
+                <h2>No Upcoming drives.</h2>
+            </div>
+            <div class="pending-approvals" v-if="appliedDrives.length > 0">
+                <h2>Applied Placement Drives - {{ appliedDrives.length }}</h2>
+                <ul>
+                    <div class="card-div">
+                    <li v-for="drive in appliedDrives" :key="drive.id">
+                        <div class="card" :class="{ 'pending': drive.application_status === 'Applied', 'approved': drive.application_status === 'Shortlisted', 'rejected': drive.application_status === 'Rejected' }">
+                                <h2>Company Name: {{ drive.company_name }}</h2>
+                                <h3>Job Description: {{ drive.job_description }}</h3><br>
+                                <p>Location: <strong>{{ drive.drive_location }}</strong></p>
+                                <p>Drive Date: <strong>{{ drive.drive_date }}</strong></p>
+                                <p>Salary Package: <strong>{{ drive.salary_package }}</strong></p>
+                                <p>Branch Eligibility: <strong>{{ drive.branch_eligibility }}</strong></p>
+                                <p>Minimum CGPA: <strong>{{ drive.min_cgpa }}</strong></p>
+                                <p>Deadline: <strong>{{ drive.drive_deadline }}</strong></p>
+                                <p>Eligible: <strong>{{ drive.is_eligible ? 'Yes' : 'No' }}</strong></p>
+                                <p>Has Applied: <strong>{{ drive.has_applied ? 'Yes' : 'No' }}</strong></p>
+                                <p>Application Status: <strong>{{ drive.application_status }}</strong></p>
+                                <p v-if="drive.application_status === 'Shortlisted'">Interview Date: <strong>{{ drive.interview_date || 'updated soon' }}</strong></p>
+                            </div>
+                        </li>
+                    </div>
+                </ul>
+            </div>
+            <div v-else class="empty-data">
+                <h2>No Applied drives.</h2>
+            </div>
             <div class="pending-approvals" v-if="approvedCompanies.length > 0">
-                <h2>Approved Company Details</h2>
+                <h2>Approved Company Details - {{ approvedCompanies.length }}</h2>
                 <ul>
                     <div class="card-div">
                     <li v-for="company in approvedCompanies" :key="company.id">
                             <div class="card">
                                 <h2>Official Name: {{ company.company_name }}</h2>
                                 <p>Website: <a :href="company.company_website" target="_blank">Link</a></p>
-                                <p>Location: {{ company.company_location }}</p>
-                                <p>Description: {{ company.company_description }}</p>
+                                <p>Location: <strong>{{ company.company_location }}</strong></p>
+                                <p>Description: <strong>{{ company.company_description }}</strong></p>
                             </div>
                         </li>
                     </div>
                 </ul>
             </div>
-            <div v-else>
-                <p>No approved companies available.</p>
+            <div v-else class="empty-data">
+                <h2>No approved companies available.</h2>
             </div>
         </div>
 </template>
@@ -40,7 +91,10 @@ export default {
         return {
             student: {},
             user: {},
-            approvedCompanies: []
+            approvedCompanies: [],
+            drives: [],
+            appliedDrives: [],
+            upcomingDrives: [],
         };
     },
     async mounted() {
@@ -53,6 +107,9 @@ export default {
             this.user=response.data.user;
             this.student = response.data.student;
             this.approvedCompanies = response.data.companies;
+            this.drives = response.data.drives;
+            this.appliedDrives = this.drives.filter(drive => drive.has_applied);
+            this.upcomingDrives = this.drives.filter(drive => !drive.has_applied);
         } catch (error) {
             if(error.response && error.response.status === 401) {
                 localStorage.removeItem('student_token');
@@ -61,5 +118,28 @@ export default {
             console.error('Error fetching approved companies:', error);
         }
     },
+    methods:{
+        async applyForDrive(driveId) {
+            try {
+                const response = await axios.post(`http://localhost:5000/api/student/apply/${driveId}`, {}, {
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('student_token')}`
+                    }
+                });
+                alert(response.data.message);
+                this.upcomingDrives=this.upcomingDrives.filter(drive=>drive.id!=driveId)
+                this.appliedDrives.push(this.drives.find(drive=>drive.id==driveId))
+            } catch (error) {
+                if(error.response && error.response.status === 401) {
+                    localStorage.removeItem('student_token');
+                    window.location.reload();
+                } else if (error.response && error.response.data && error.response.data.error) {
+                    alert(error.response.data.error);
+                } else {
+                    console.error('Error applying for drive:', error);
+                }
+            }
+        }
+    }
 };
 </script>

@@ -55,6 +55,7 @@ export default{
             this.selectedStudent = student;
             this.showEditProfile = true;
         }
+
     }
 }
 </script>

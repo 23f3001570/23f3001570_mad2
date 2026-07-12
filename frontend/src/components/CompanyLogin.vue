@@ -38,7 +38,7 @@ export default{
             try{
                 const response = await axios.post('http://localhost:5000/api/company/login', this.form)
                 console.log('Login successful:', response.data)
-                localStorage.setItem('token', response.data.data.access_token)
+                localStorage.setItem('company_token', response.data.data.access_token)
                 this.$emit('logged-in')
             }catch(error){
                 if(error.response && error.response.data && error.response.data.message){

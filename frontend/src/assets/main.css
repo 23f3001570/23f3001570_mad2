@@ -199,3 +199,80 @@ header button{
     background-color: rgb(131, 130, 130);
     color: white;
 }
+.search-bar{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+    margin-bottom: 20px;
+    margin-top: 20px;
+}
+.company-details{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-around;
+    margin-top: 20px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    width: 100%;
+    padding: 20px;
+}
+.company-details{
+    font-size: 20px;
+}
+.drives{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-top: 20px;
+    font-size: 20px;
+}
+.drives-header{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 30%;
+    margin-bottom: 20px;
+
+}
+.drives-header>a{
+    text-decoration: none;
+    background-color: #2abaef;
+    font-size: 16px;
+}
+.drives-header>a>button{
+    text-decoration: none;
+    background-color: #2abaef;
+    padding: 10px;
+    border-radius: 5px;
+    color: white;
+    font-size: 16px;
+}
+.drives-header>a>button:hover{
+    background-color: #1981c2;
+    cursor: pointer;
+}
+.card.pending{
+    background-color: #fff9c484;
+    color: #F57F17;
+}
+.card.approved{
+    background-color: #E8F5E9;
+    color: #2e7d32;
+}
+.card.rejected{
+    background-color: #FFEbee;
+    color: #c62828;
+}
+.approve-btn{
+    margin-right: 15px;
+}
+.empty-data{
+    text-align: center;
+    font-size: 20px;
+    color: #757575;
+}

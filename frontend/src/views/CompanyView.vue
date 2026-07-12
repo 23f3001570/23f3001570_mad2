@@ -4,25 +4,31 @@
         <CompanyRegister v-else @registered="handleRegistration" @login-here="showRegister = false" />
     </div>
     <div v-else>
-        <CompanyDashboard />
+        <CompanyDashboard @logout="handleLogout" v-if="!showCreateDrive" @create-new-drive="handleCreateDrive"/>
+        <CreateNewDrive :company="selectedCompany" v-else  @cancel="showCreateDrive = false" @submit-new-drive="showCreateDrive = false"/>
     </div>
 </template>
 <script>
 import CompanyLogin from '../components/CompanyLogin.vue'
 import CompanyDashboard from '../components/CompanyDashboard.vue';
 import CompanyRegister from '../components/CompanyRegister.vue';
+import CreateNewDrive from '../components/CreateNewDrive.vue';
 
 export default{
     name: 'CompanyView',
     components:{
         CompanyLogin,
         CompanyDashboard,
-        CompanyRegister
+        CompanyRegister,
+        CreateNewDrive
     },
     data(){
         return{
             isLoggedIn: false,
-            showRegister: false
+            showRegister: false,
+            showCreateDrive: false,
+
+            selectedCompany: {},
         }
     },
     methods:{
@@ -34,6 +40,20 @@ export default{
         handleLogin(){
             this.isLoggedIn = true;
         },
-    }
+        handleLogout(){
+            localStorage.removeItem('company_token');
+            this.isLoggedIn = false;
+        },
+        handleCreateDrive(company){
+            this.selectedCompany = company;
+            this.showCreateDrive = true;
+        }
+    },
+    created() {
+        const token = localStorage.getItem('company_token');
+        if (token) {
+            this.isLoggedIn = true;
+        }
+    },
 }
 </script>
