@@ -3,3 +3,5 @@ node_modules/
 .venv/
 backend/__pycache__/
 backend/instance/
+dump.rdb
+celerybeat-schedule

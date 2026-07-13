@@ -14,6 +14,27 @@
             <p><strong>Location:</strong> {{ company.company_location }}</p>
             <p><strong>Description:</strong> {{ company.company_description  || "No description available."}} </p>
         </div>
+            <div class="pending-approvals" v-if="interviewScheduledApplications.length > 0">
+                <h2>Interview Scheduled Student Lists - {{interviewScheduledApplications.length}}</h2>
+                <ul>
+                    <div class="card-div">
+                    <li v-for="application in interviewScheduledApplications" :key="application.id">
+                            <div class="card approved">
+                                <h2>Student Name: {{ application.student_name }}</h2>
+                                <h2>Position Name: {{ application.job_description }}</h2>
+                                <p><strong>Student CGPA:</strong> {{ application.student_cgpa }}</p>
+                                <p><strong>Student Branch:</strong> {{ application.student_branch }}</p>
+                                <p><strong>Resume Link:</strong> {{ application.resume_link }}</p>
+                                <p><strong>Drive ID:</strong> {{ application.placement_drive_id }}</p>
+                                <p><strong>Interview Date:</strong> {{ application.interview_date }}</p>
+                                <p><strong>Status:</strong> {{ application.status }}</p>
+                                <button class="approve-btn" @click="selectStudent(application.student_id,application.placement_drive_id)">Select</button>
+                                <button @click="rejectStudent(application.student_id,application.placement_drive_id)">Reject</button>
+                            </div>
+                        </li>
+                    </div>
+                </ul>
+            </div>
             <div class="pending-approvals" v-if="pendingApplications.length > 0">
                 <h2>Applied Student Lists - {{pendingApplications.length}}</h2>
                 <ul>
@@ -49,7 +70,8 @@
                                 <p><strong>Drive ID:</strong> {{ application.placement_drive_id }}</p>
                                 <p><strong>Application Date:</strong> {{ application.application_date }}</p>
                                 <p><strong>Status:</strong> {{ application.status }}</p>
-                                <button class="approve-btn" @click="scheduleInterview(application.student_id,application.placement_drive_id)">Schedule Interview</button>
+                                <button class="approve-btn" @click.prevent="$emit('schedule-interview', application.student_id, application.placement_drive_id)">Schedule Interview</button>
+                                <!-- <button class="approve-btn" @click="scheduleInterview(application.student_id,application.placement_drive_id)">Schedule Interview</button> -->
                                 <button @click="rejectStudent(application.student_id,application.placement_drive_id)">Reject</button>
                             </div>
                         </li>
@@ -100,7 +122,7 @@
                                 <p><strong>Minimum CGPA:</strong> {{ drive.min_cgpa }}</p>
                                 <p><strong>Application Deadline:</strong> {{ drive.application_deadline }}</p>
                                 <p><strong>Status:</strong> {{ drive.status }}</p>
-                                <button @click="closeDrive(drive.id)">Close Drive</button>
+                                <button v-if="drive.status!='Closed'" @click="closeDrive(drive.id)">Close Drive</button>
                             </div>
                         </li>
                     </div>
@@ -123,7 +145,9 @@ export default {
             applications: [],
             pendingApplications:[],
             approvedApplications: [],
-            rejectedApplications: []
+            rejectedApplications: [],
+            interviewScheduledApplications: [],
+            selectedStudents:[]
         };
     },
     async mounted() {
@@ -137,9 +161,11 @@ export default {
             this.drives = response.data.drives;
             this.user = response.data.user;
             this.applications = response.data.applications;
-            this.pendingApplications = this.applications.filter(app => app.status === 'Applied');
-            this.approvedApplications = this.applications.filter(app => app.status === 'Shortlisted');
-            this.rejectedApplications = this.applications.filter(app => app.status === 'Rejected');
+            this.pendingApplications = this.applications.filter(app => app.status === 'Applied' && app.drive_status!=='Closed');
+            this.approvedApplications = this.applications.filter(app => app.status === 'Shortlisted' && app.drive_status==='Approved');
+            this.rejectedApplications = this.applications.filter(app => app.status === 'Rejected' && app.drive_status==='Approved');
+            this.interviewScheduledApplications = this.applications.filter(app => app.status === 'Interview Scheduled' && app.drive_status==='Approved');
+            this.selectedStudents = this.applications.filter(app => app.status === 'Selected' && app.drive_status==='Approved');
         } catch (error) {
             if(error.response && error.response.status === 401) {
                 localStorage.removeItem('company_token');
@@ -170,26 +196,10 @@ export default {
                 }
             });
             this.pendingApplications = this.pendingApplications.filter(app => app.student_id !== studentId);
+            this.interviewScheduledApplications = this.interviewScheduledApplications.filter(app => app.student_id !== studentId);
             this.rejectedApplications.push(this.applications.find(app => app.student_id === studentId));
         } catch (error) {
             console.error('Error rejecting student:', error);
-        }
-    },
-    async scheduleInterview(studentId, driveId) {
-        const interviewDate = prompt("Enter the interview date (YYYY-MM-DD):");
-        if (!interviewDate) {
-            alert("Interview date is required.");
-            return;
-        }
-        try {
-            await axios.put(`http://localhost:5000/api/company/schedule-interview/${studentId}/${driveId}`, { interview_date: interviewDate }, {
-                headers: {
-                    'Authorization': `Bearer ${localStorage.getItem('company_token')}`
-                }
-            });
-            alert("Interview scheduled successfully!");
-        } catch (error) {
-            console.error('Error scheduling interview:', error);
         }
     },
     async closeDrive(driveId) {
@@ -202,6 +212,20 @@ export default {
             alert("Drive closed successfully!");
         } catch (error) {
             console.error('Error closing drive:', error);
+        }
+    },
+    async selectStudent(studentId, driveId) {
+        try {
+            await axios.put(`http://localhost:5000/api/company/select-student/${studentId}/${driveId}`, {}, {
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('company_token')}`
+                }
+            });
+            alert("Student selected successfully!");
+            this.interviewScheduledApplications = this.interviewScheduledApplications.filter(app => app.student_id !== studentId);
+            this.selectedStudents.push(this.applications.find(app => app.student_id === studentId));
+        } catch (error) {
+            console.error('Error selecting student:', error);
         }
     }
 }

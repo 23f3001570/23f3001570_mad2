@@ -35,7 +35,7 @@
             <div v-else class="empty-data">
                 <h2>No Upcoming drives.</h2>
             </div>
-            <div class="pending-approvals" v-if="appliedDrives.length > 0">
+            <div class="pending-approvals" >
                 <h2>Applied Placement Drives - {{ appliedDrives.length }}</h2>
                 <ul>
                     <div class="card-div">
@@ -58,9 +58,9 @@
                     </div>
                 </ul>
             </div>
-            <div v-else class="empty-data">
+            <!-- <div v-else class="empty-data">
                 <h2>No Applied drives.</h2>
-            </div>
+            </div> -->
             <div class="pending-approvals" v-if="approvedCompanies.length > 0">
                 <h2>Approved Company Details - {{ approvedCompanies.length }}</h2>
                 <ul>
@@ -92,7 +92,7 @@ export default {
             student: {},
             user: {},
             approvedCompanies: [],
-            drives: [],
+            allDrives: [],
             appliedDrives: [],
             upcomingDrives: [],
         };
@@ -107,9 +107,9 @@ export default {
             this.user=response.data.user;
             this.student = response.data.student;
             this.approvedCompanies = response.data.companies;
-            this.drives = response.data.drives;
-            this.appliedDrives = this.drives.filter(drive => drive.has_applied);
-            this.upcomingDrives = this.drives.filter(drive => !drive.has_applied);
+            this.allDrives = response.data.drives;
+            this.appliedDrives = this.allDrives.filter(drive => drive.has_applied || drive.application_status==='Applied'||drive.application_status==='Shortlisted'||drive.application_status==='Rejected'||drive.application_status==='Interview Scheduled'||drive.application_status==='Selected');
+            this.upcomingDrives = this.allDrives.filter(drive => !drive.has_applied && new Date(drive.drive_deadline) >= new Date());
         } catch (error) {
             if(error.response && error.response.status === 401) {
                 localStorage.removeItem('student_token');
@@ -128,7 +128,7 @@ export default {
                 });
                 alert(response.data.message);
                 this.upcomingDrives=this.upcomingDrives.filter(drive=>drive.id!=driveId)
-                this.appliedDrives.push(this.drives.find(drive=>drive.id==driveId))
+                this.appliedDrives.push(this.allDrives.find(drive=>drive.id==driveId))
             } catch (error) {
                 if(error.response && error.response.status === 401) {
                     localStorage.removeItem('student_token');
