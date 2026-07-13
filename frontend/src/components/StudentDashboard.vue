@@ -7,6 +7,9 @@
                 <button @click="$emit('edit-profile',student)">Edit Profile</button>
             </div>
             <div class="logout-button">
+                <button @click="exportData">Export Data</button>
+            </div>
+            <div class="logout-button">
                 <button @click="$emit('logout')">Logout</button>
             </div>
         </header>
@@ -137,6 +140,25 @@ export default {
                     alert(error.response.data.error);
                 } else {
                     console.error('Error applying for drive:', error);
+                }
+            }
+        },
+        async exportData() {
+            try {
+                const response = await axios.post('http://localhost:5000/api/student/export', {}, {
+                    headers: {
+                        authorization: `Bearer ${localStorage.getItem('student_token')}` 
+                    }
+                });
+                alert(response.data.message);
+            } catch (error) {
+                if(error.response && error.response.status === 401) {
+                    localStorage.removeItem('student_token');
+                    window.location.reload();
+                } else if (error.response && error.response.data && error.response.data.error) {
+                    alert(error.response.data.error);
+                } else {
+                    console.error('Error exporting data:', error);
                 }
             }
         }

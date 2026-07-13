@@ -4,7 +4,7 @@
         <StudentRegister v-else @registered="handleRegistration" @login-here="showRegister = false"/>
     </div>
     <div v-else>
-        <StudentDashboard v-if="!showEditProfile" @logout="handleLogout" @edit-profile="handleEditProfile"/>
+        <StudentDashboard v-if="!showEditProfile" @logout="handleLogout" @edit-profile="handleEditProfile" />
         <StudentEditProfile v-else @profile-updated="showEditProfile = false" @cancel-edit="showEditProfile = false" :student="selectedStudent" @logout="handleLogout"/>
     </div>
 </template>

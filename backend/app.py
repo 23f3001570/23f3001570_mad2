@@ -271,7 +271,7 @@ def get_student_profile():
     user = User.query.filter_by(id=user_id).first()
     student = StudentProfile.query.filter_by(user_id=user.id).first()
     companies = CompanyProfile.query.filter_by(is_approved=True).all()
-    approved_drives = PlacementDrive.query.filter(PlacementDrive.status == 'Approved', PlacementDrive.application_deadline >= datetime.now(timezone.utc)).all()
+    approved_drives = PlacementDrive.query.filter(PlacementDrive.status == 'Approved', PlacementDrive.application_deadline >= datetime.now(timezone.utc), PlacementDrive.is_active == True).all()
     my_applications = Application.query.filter_by(student_id=student.id).all()
     applied_drive_ids = [app.placement_drive_id for app in my_applications]
 
@@ -328,7 +328,8 @@ def get_student_profile():
             'is_eligible': is_eligible,
             'has_applied': has_applied,
             'application_status': application.status if application else None,
-            'interview_date': application.interview_date.strftime('%Y-%m-%d') if application and application.interview_date else None
+            'interview_date': application.interview_date.strftime('%Y-%m-%d') if application and application.interview_date else None,
+            'is_active': drive.is_active
         })
 
     return jsonify({
@@ -410,10 +411,13 @@ def blacklist_company(company_id):
         return jsonify({'message': 'Access denied, Admin only'}), 403
 
     company = CompanyProfile.query.get(company_id)
+    drive = PlacementDrive.query.filter_by(company_id=company.id,status='Approved').all() if company else None
     if not company:
         return jsonify({'message': 'Company not found'}), 404
     user = User.query.filter_by(id=company.user_id).first()
     user.is_active = not user.is_active  # Toggle the is_active status
+    for d in drive:
+        d.is_active = not d.is_active  # Toggle the is_active status of each drive
     db.session.commit()
 
     return jsonify({'message': 'Company blacklisted successfully'}), 200
@@ -651,6 +655,19 @@ def close_drive(drive_id):
     db.session.commit()
     return jsonify({'message': 'Drive closed'}), 200
 
+@app.route('/api/student/export', methods=['POST'])
+@jwt_required()
+def export_student_data():
+    if get_jwt().get('role').lower() != 'student':
+        return jsonify({'message': 'Access denied'}), 403
+        
+    user_id = get_jwt_identity()
+    user = User.query.get(user_id)
+    student = StudentProfile.query.filter_by(user_id=user.id).first()
+    from tasks import export_student_csv
+    export_student_csv.delay(student.id, user.email)
+    
+    return jsonify({'message': 'Export finished! Check your inbox.'}), 200
 
 
 
