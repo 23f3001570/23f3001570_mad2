@@ -1,0 +1,296 @@
+openapi: 3.0.0
+info:
+  title: Campus Placement Portal API
+  description: RESTful API documentation for the Campus Placement Portal backend.
+  version: 1.0.0
+servers:
+  - url: http://localhost:5000
+    description: Local development server
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - bearerAuth: []
+
+paths:
+
+  # Authentication & Registration Endpoints
+
+  /api/student/register:
+    post:
+      summary: Register a new student
+      security: []
+      responses:
+        '201':
+          description: User registered successfully
+        '400':
+          description: Username already exists
+
+  /api/company/register:
+    post:
+      summary: Register a new company
+      security: []
+      responses:
+        '201':
+          description: Company registered successfully
+
+  /api/student/login:
+    post:
+      summary: Authenticate student and get JWT
+      security: []
+      responses:
+        '200':
+          description: Login successful with JWT token
+        '401':
+          description: Invalid username or password
+
+  /api/admin/login:
+    post:
+      summary: Authenticate admin and get JWT
+      security: []
+      responses:
+        '200':
+          description: Login successful with JWT token
+
+  /api/company/login:
+    post:
+      summary: Authenticate company and get JWT
+      security: []
+      responses:
+        '200':
+          description: Login successful with JWT token
+        '403':
+          description: Waiting for approval or blacklisted
+
+  # Dashboards and data retrieval endpoints
+
+  /api/get-admin-data:
+    get:
+      summary: Fetch all platform data for admin dashboard
+      responses:
+        '200':
+          description: Returns lists of users, students, companies, drives, and applications
+
+  /api/student/dashboard:
+    get:
+      summary: Fetch student profile and available drives
+      responses:
+        '200':
+          description: Returns student data, approved companies, and approved drives
+
+  /api/company/dashboard:
+    get:
+      summary: Fetch company profile, their drives, and applications received
+      responses:
+        '200':
+          description: Returns company data, their drives, and applications
+
+  # Admin actions
+
+  /api/approve-company/{company_id}:
+    post:
+      summary: Approve a newly registered company
+      parameters:
+        - name: company_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Company approved successfully
+
+  /api/revoke-company-approval/{company_id}:
+    post:
+      summary: Revoke a company's approval status
+      parameters:
+        - name: company_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Company approval revoked successfully
+
+  /api/blacklist-student/{student_id}:
+    put:
+      summary: Toggle active status of a student
+      parameters:
+        - name: student_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Student blacklisted successfully
+
+  /api/blacklist-company/{company_id}:
+    put:
+      summary: Toggle active status of a company and its drives
+      parameters:
+        - name: company_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Company blacklisted successfully
+
+  /api/approve-drive/{drive_id}:
+    put:
+      summary: Approve a pending placement drive
+      parameters:
+        - name: drive_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Drive approved successfully
+
+  /api/reject-drive/{drive_id}:
+    put:
+      summary: Reject a pending placement drive
+      parameters:
+        - name: drive_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Drive rejected successfully
+
+  # Student Actions
+
+  /api/student/edit-profile:
+    put:
+      summary: Update student profile details
+      responses:
+        '200':
+          description: Profile updated successfully
+
+  /api/student/apply/{drive_id}:
+    post:
+      summary: Apply to an approved placement drive
+      parameters:
+        - name: drive_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '201':
+          description: Application submitted successfully
+        '400':
+          description: Already applied for this drive
+
+  /api/student/export:
+    post:
+      summary: Trigger async Celery job to export CSV history
+      responses:
+        '200':
+          description: Export finished, check inbox
+
+  # Company Actions
+  
+  /api/company/create-drive:
+    post:
+      summary: Create a new placement drive (pending admin approval)
+      responses:
+        '201':
+          description: Drive created successfully
+
+  /api/company/shortlist-student/{student_id}/{drive_id}:
+    put:
+      summary: Shortlist an applied student
+      parameters:
+        - name: student_id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: drive_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Student shortlisted successfully
+
+  /api/company/reject-student/{student_id}/{drive_id}:
+    put:
+      summary: Reject an applied student
+      parameters:
+        - name: student_id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: drive_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Student rejected successfully
+
+  /api/company/select-student/{student_id}/{drive_id}:
+    put:
+      summary: Make a final job offer to a student (triggers email)
+      parameters:
+        - name: student_id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: drive_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Student Selected successfully
+
+  /api/company/schedule-interview/{student_id}/{drive_id}:
+    put:
+      summary: Schedule an interview for a shortlisted student (triggers email)
+      parameters:
+        - name: student_id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: drive_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Interview scheduled successfully
+
+  /api/company/close-drive/{drive_id}:
+    put:
+      summary: Close an active drive
+      parameters:
+        - name: drive_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Drive closed
