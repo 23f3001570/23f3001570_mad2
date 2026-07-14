@@ -11,6 +11,10 @@
                 <input type="text" id="companyWebsite" name="companyWebsite" v-model="form.companyWebsite" required/>
             </div>
             <div>
+                <label for="shortDescription">Short Description:</label>
+                <input type="text" id="shortDescription" name="shortDescription" v-model="form.shortDescription" required/>
+            </div>
+            <div>
                 <label for="companyLocation">Company Location:</label>
                 <input type="text" id="companyLocation" name="companyLocation" v-model="form.companyLocation" required/>
             </div>
@@ -52,7 +56,8 @@ import axios from 'axios'
                     companyLocation: '',
                     username: '',
                     email: '',
-                    password: ''
+                    password: '',
+                    shortDescription: ''
                 }
             }
         },

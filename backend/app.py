@@ -67,7 +67,8 @@ def company_register():
         user=user,
         company_name=data['officialName'],
         company_location=data.get('companyLocation', ''),
-        company_website=data.get('companyWebsite', '')
+        company_website=data.get('companyWebsite', ''),
+        company_description=data.get('shortDescription', ''),
     )
     db.session.add(user)
     db.session.add(company_profile)
@@ -236,8 +237,8 @@ def get_student_profile():
     user_id = get_jwt_identity()
     user = User.query.filter_by(id=user_id).first()
     student = StudentProfile.query.filter_by(user_id=user.id).first()
-    companies = CompanyProfile.query.filter_by(is_approved=True).all()
-    approved_drives = PlacementDrive.query.filter(PlacementDrive.status == 'Approved', PlacementDrive.application_deadline >= datetime.now(timezone.utc), PlacementDrive.is_active == True).all()
+    companies = CompanyProfile.query.join(User).filter(CompanyProfile.is_approved==True, User.is_active==True).all()
+    approved_drives = PlacementDrive.query.join(CompanyProfile).join(User).filter(PlacementDrive.status == 'Approved', PlacementDrive.application_deadline >= datetime.now(timezone.utc), PlacementDrive.is_active == True,User.is_active == True).all()
     my_applications = Application.query.filter_by(student_id=student.id).all()
     applied_drive_ids = [app.placement_drive_id for app in my_applications]
 
