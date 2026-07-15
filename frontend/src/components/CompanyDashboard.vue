@@ -56,6 +56,9 @@
                     </div>
                 </ul>
             </div>
+            <div v-else class="empty-data">
+                <p>No applications pending.</p>
+            </div>
             <div class="pending-approvals" v-if="approvedApplications.length > 0">
                 <h2>Approved Student Lists - {{approvedApplications.length}}</h2>
                 <ul>
@@ -77,9 +80,6 @@
                         </li>
                     </div>
                 </ul>
-            </div>
-            <div v-else class="no-applications">
-                <p>No applications available.</p>
             </div>
             <div class="pending-approvals" v-if="rejectedApplications.length > 0">
                 <h2>Rejected Student Lists - {{rejectedApplications.length}}</h2>
@@ -105,7 +105,7 @@
                 <h2>Placement Drives - {{ drives.length }}</h2>
                 <a href="#" @click="$emit('create-new-drive',company)"><button>Create New Drive</button></a>
             </div>
-            <div v-if="drives.length === 0">
+            <div v-if="drives.length === 0" class="empty-data">
                 <p>No placement drives available.</p>
             </div>
             <div class="pending-approvals" v-else>
